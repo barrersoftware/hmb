@@ -2,7 +2,7 @@
 ### The Universal High-Performance Zero-Copy Direct-Indexed Memory Bus & Deployment Software Kit (DSK)
 
 [![License: Apache 2.0 / MIT](https://img.shields.io/badge/License-Apache_2.0_|_MIT-blue.svg)](LICENSE)
-[![Standard: HMB Spec 2.0](https://img.shields.io/badge/Spec-HMB_2.0_64--Bit-cyan.svg)](spec/HMB_SPEC_2.0.md)
+[![Standard: HMB Spec 2.0 + Vault v3 Hybrid](https://img.shields.io/badge/Spec-HMB_2.0_|_Vault_v3-cyan.svg)](spec/HMB_VAULT_V3_HYBRID.md)
 [![Kernel: Linux 6.x / 7.x Verified](https://img.shields.io/badge/Kernel-Linux_6.x_|_7.x-orange.svg)](kernel/linux/)
 [![Kernel: MicaNT Cutler Verified](https://img.shields.io/badge/Kernel-MicaNT_Cutler_x64-purple.svg)](https://github.com/MicaNT-Kernel/MicaNT)
 [![Bare-Metal Silicon: 100% Pass](https://img.shields.io/badge/Silicon-Xeon_E3--1270_v6-success.svg)](#-bare-metal-silicon-verification--benchmarks)
@@ -227,6 +227,38 @@ sudo swapon -p 100 /dev/hmb0
 # View real-time deduplication and I/O telemetry:
 cat /proc/hmb_swap
 ```
+
+### 3. AI Memory Vault v3 Hybrid (`@haven/hmb` v3.0.0 — Node.js / TypeScript)
+
+Single-file `HAVENMEM` v2.0-compatible persistent AI memory with **zero external DB, zero embedding API, and zero GPU** — upgraded with memoized FNV-1a hashing, stopword stripping, signed 3-char trigrams, in-memory inverted BM25 + IDF-weighted vector Reciprocal Rank Fusion (RRF), and a `vSim >= 0.48` noise gate for zero false positives. See [`spec/HMB_VAULT_V3_HYBRID.md`](spec/HMB_VAULT_V3_HYBRID.md).
+
+![HMB v2.0 vs Production HMB v3 Hybrid on ICLR 2025 LongMemEval-S](docs/assets/longmemeval_hmb_v2_vs_v3.png)
+
+| Engine (`xiaowu0162/longmemeval-cleaned`, `n=500` Qs) | Any@1 | Any@3 | Any@5 | All@5 | Avg Query |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| HMB-128 v2.0 (turn-pair, old) | `35.4%` | `53.0%` | `63.0%` | `34.8%` | `0.13 ms` |
+| Classical BM25 (turn-pair)* | `85.6%` | `93.4%` | `95.8%` | `80.6%` | `15.36 ms*` |
+| **HMB v3 Hybrid (Production `bindings/node/vault.js`)** | **`83.0%`** | **`93.8%`** | **`96.6%`** | **`81.8%`** | **`0.21 ms`** |
+
+*\*BM25 baseline time includes per-query index build; HMB v3 Hybrid builds its in-memory inverted index once lazily (`57.5 ms` avg for ~280 turn-pairs). Full methodology & per-category breakdown (including `100.0%` on `single-session-assistant` & `knowledge-update`, `83.3%` on `single-session-preference`) live in [`spec/HMB_VAULT_V3_HYBRID.md`](spec/HMB_VAULT_V3_HYBRID.md).*
+
+```javascript
+const { HmbMemoryEngine } = require("./bindings/node");
+
+const vault = new HmbMemoryEngine({ embeddingDim: 128 });
+vault.loadFromHmb("memory_vault.hmb"); // 100% compatible with HAVENMEM v2.0 files
+
+vault.addMemory({
+  category: "SEMANTIC",
+  concept_name: "Kernel Swap Latency",
+  text_content: "hmb_swap.ko executes O(1) swap at 3.29 us/page on Xeon silicon."
+});
+
+const hits = vault.searchTopK("What is our swap latency?", 3, 0.20);
+vault.saveToHmb("memory_vault.hmb");
+```
+
+*(Note: v3 Hybrid currently ships as the reference implementation in `bindings/node/vault.js`; the core C++/C#/Python/Go/Rust bus bindings remain binary-compatible `HMB Spec 2.0`.)*
 
 ---
 

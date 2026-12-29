@@ -1,7 +1,7 @@
 {
   "name": "@haven/hmb",
-  "version": "2.0.0",
-  "description": "Haven Memory Bus (HMB) - High-Performance Zero-Copy Direct-Indexed Memory Bus for Node.js, Electron & TypeScript",
+  "version": "3.0.0",
+  "description": "Haven Memory Bus (HMB) - Zero-Copy Direct-Indexed Memory Bus & v3 Hybrid AI Memory Vault for Node.js & TypeScript",
   "main": "index.js",
   "types": "index.d.ts",
   "scripts": {

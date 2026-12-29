@@ -102,8 +102,11 @@ class HmbMemoryBus {
   }
 }
 
+const vault = require("./vault.js");
+
 module.exports = {
   HmbTier,
   HmbBitmask,
-  HmbMemoryBus
+  HmbMemoryBus,
+  ...vault
 };
